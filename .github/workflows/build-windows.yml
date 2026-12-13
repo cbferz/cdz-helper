@@ -1,0 +1,82 @@
+name: Build Windows EXE and installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore source bundle
+        shell: pwsh
+        run: |
+          $bytes = [Convert]::FromBase64String((Get-Content source_bundle.zip.b64 -Raw))
+          [IO.File]::WriteAllBytes("source_bundle.zip", $bytes)
+          Expand-Archive source_bundle.zip -DestinationPath .
+          if (!(Test-Path "cdz_helper/main.py")) { throw "Source archive is incomplete" }
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: "x64"
+
+      - name: Install dependencies
+        working-directory: cdz_helper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build standalone EXE
+        working-directory: cdz_helper
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --windowed --onefile --name "ЦДЗ Helper" --collect-all g4f --collect-all PySide6 --hidden-import=ddgs main.py
+          if (!(Test-Path "dist/ЦДЗ Helper.exe")) { throw "EXE was not produced" }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          if (!(Test-Path "release/ЦДЗ-Helper-Setup.exe")) { throw "Installer was not produced" }
+
+      - name: Prepare portable package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item "cdz_helper/dist/ЦДЗ Helper.exe" "release/ЦДЗ-Helper-Portable.exe"
+          Copy-Item "cdz_helper/README.md" "release/README.txt"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CDZ-Helper-Windows
+          path: |
+            release/ЦДЗ-Helper-Setup.exe
+            release/ЦДЗ-Helper-Portable.exe
+            release/README.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: ЦДЗ Helper build ${{ github.run_number }}
+          generate_release_notes: true
+          files: |
+            release/ЦДЗ-Helper-Setup.exe
+            release/ЦДЗ-Helper-Portable.exe
+            release/README.txt
