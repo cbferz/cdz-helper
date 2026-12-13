@@ -6,14 +6,14 @@ async def solve(question, images, progress):
     if images:
         progress("Распознаю фотографии…")
         extracted = read_images(images)
-        question = (question + "\\n\\nРаспознанный текст:\\n" + extracted).strip()
+        question = (question + "\n\nРаспознанный текст:\n" + extracted).strip()
     if not question.strip():
         raise ValueError("Введите задание или добавьте фотографию.")
     progress("Ищу независимые источники…")
     import asyncio
     sources = await asyncio.to_thread(search_sources, question)
-    evidence = "\\n\\n".join(
-        f"[Источник {i+1}] {s['title']}\\n{s['url']}\\n{s['text'][:3000]}"
+    evidence = "\n\n".join(
+        f"[Источник {i+1}] {s['title']}\n{s['url']}\n{s['text'][:3000]}"
         for i,s in enumerate(sources)
     ) or "Источники не найдены. Не выдумывай ссылки и явно укажи отсутствие подтверждений."
     progress("Готовлю объяснение…")
