@@ -12,7 +12,7 @@ def read_images(paths):
             im=Image.open(path).convert("RGB")
             im=ImageEnhance.Contrast(ImageOps.grayscale(im)).enhance(1.7)
             txt=pytesseract.image_to_string(im, lang="rus+eng").strip()
-            parts.append(f"[{Path(path).name}]\\n{txt}")
+            parts.append(f"[{Path(path).name}]\n{txt}")
         except Exception as e:
             parts.append(f"[{Path(path).name}] Ошибка OCR: {e}")
-    return "\\n\\n".join(parts)
+    return "\n\n".join(parts)
