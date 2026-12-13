@@ -42,8 +42,8 @@ class MainWindow(QMainWindow):
         self.answer=QTextEdit(); self.answer.setReadOnly(True); self.verify=QTextEdit(); self.verify.setReadOnly(True); self.sources=QListWidget()
         self.sources.itemDoubleClicked.connect(lambda i: QDesktopServices.openUrl(QUrl(i.data(Qt.UserRole))))
         tabs.addTab(self.answer,"Ответ"); tabs.addTab(self.verify,"Проверка"); tabs.addTab(self.sources,"Источники")
-        control=QWidget(); cv=QVBoxLayout(control); cv.addWidget(QLabel("Автономное управление компьютером"))
-        cv.addWidget(QLabel("Ручной перехват и аварийная остановка доступны в любой момент. Перемещение курсора в левый верхний угол — failsafe PyAutoGUI."))
+        control=QWidget(); cv=QVBoxLayout(control); cv.addWidget(QLabel("Управление компьютером"))
+        cv.addWidget(QLabel("Ручной перехват и аварийная остановка доступны в любой момент. Переместите курсор в левый верхний угол для аварийного прерывания PyAutoGUI."))
         cr=QHBoxLayout()
         for label,fn in [("Включить",self.enable_pc),("Пауза",self.pause_pc),("Перехватить",self.takeover_pc),("Вернуть AI",self.resume_pc),("Стоп",self.stop_pc),("Скриншот",self.screenshot)]:
             x=QPushButton(label); x.clicked.connect(fn); cr.addWidget(x)
@@ -65,7 +65,7 @@ class MainWindow(QMainWindow):
     def done(self,r):
         a,v,src=r; self.answer.setPlainText(a); self.verify.setPlainText(v)
         for i,s in enumerate(src,1):
-            item=QListWidgetItem(f"{i}. {s['title']}\\n{s['url']}"); item.setData(Qt.UserRole,s["url"]); self.sources.addItem(item)
+            item=QListWidgetItem(f"{i}. {s['title']}\n{s['url']}"); item.setData(Qt.UserRole,s["url"]); self.sources.addItem(item)
         save(self.question.toPlainText(),a,v); self.finish()
     def failed(self,e): QMessageBox.warning(self,"Ошибка",e); self.finish()
     def finish(self): self.go.setEnabled(True); self.progress.hide(); self.status.setText("Готово")
@@ -87,5 +87,5 @@ class MainWindow(QMainWindow):
     def show_history(self):
         rows=history()
         if not rows: QMessageBox.information(self,"История","История пока пуста."); return
-        msg="\\n\\n".join(f"{r[3]}\\n{r[0][:250]}\\n{r[1][:350]}" for r in rows)
+        msg="\n\n".join(f"{r[3]}\n{r[0][:250]}\n{r[1][:350]}" for r in rows)
         QMessageBox.information(self,"История",msg[:10000])
