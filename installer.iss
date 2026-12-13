@@ -20,8 +20,8 @@ WizardStyle=modern
 UninstallDisplayIcon={app}\{#MyAppExeName}
 
 [Files]
-Source: "cdz_helper\dist\ЦДЗ Helper.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "cdz_helper\README.md"; DestDir: "{app}"; DestName: "README.txt"; Flags: ignoreversion
+Source: "dist\ЦДЗ Helper.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "README.md"; DestDir: "{app}"; DestName: "README.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\ЦДЗ Helper"; Filename: "{app}\{#MyAppExeName}"
