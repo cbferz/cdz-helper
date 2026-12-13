@@ -1,28 +1,43 @@
 # ЦДЗ Helper
 
-Windows 10/11 x64 desktop assistant. The repository includes the Windows build workflow and Inno Setup installer definition.
+Windows 10/11 x64 desktop assistant. The only development branch is \`main\`.
 
-## Build pipeline status
+## Current features
 
-The workflow in `.github/workflows/build-windows.yml` is prepared to build:
-- `ЦДЗ-Helper-Portable.exe`
-- `ЦДЗ-Helper-Setup.exe`
+- PySide6 desktop interface in Russian.
+- Text questions and multiple image attachments.
+- OCR through Tesseract (\`rus\` + \`eng\`).
+- Web search through \`ddgs\` and page-text extraction.
+- g4f answer generation and a separate AI review pass.
+- Source list with clickable links.
+- SQLite request history.
+- Desktop-control foundation: screenshot capture, bounded mouse/keyboard action API, pause, manual takeover, resume and emergency stop.
 
-It expects `source_bundle.zip.b64` in the repository root. The application source bundle has not yet been committed, so a successful Windows build/release is not available yet.
+## Build and downloads
 
-## Project source
+Every push to \`main\` starts the Windows build. GitHub Actions creates:
+- \`ЦДЗ-Helper-Setup.exe\` — Inno Setup installer.
+- \`ЦДЗ-Helper-Portable.exe\` — portable executable.
 
-The current MVP source package is provided separately in the ChatGPT conversation as `cdz_helper_source_v2_clean.zip`. It includes the PySide6 interface, g4f adapter, web search, OCR module, SQLite history and bounded desktop-control service.
+Download successful builds from the repository **Releases** page. The Actions artifact is retained for 30 days.
 
-## Runtime notes
+## Requirements
 
 - Windows 10/11 x64.
-- Python 3.11 x64 is needed only for local source builds.
-- Internet access is required for g4f and web search.
-- OCR requires Tesseract OCR with Russian and English language data installed separately.
-- g4f depends on third-party providers whose availability can change.
-- Desktop automation is currently a constrained foundation with pause, manual takeover and emergency stop, not yet a full visual agent.
+- Internet access for g4f and web search.
+- OCR requires Tesseract OCR with Russian and English language data installed separately and available in PATH. Text-only mode does not require Tesseract.
+
+## Desktop control limitations
+
+The current control module provides a restricted automation API and UI controls for enable, pause, manual takeover, resume, stop and screenshot capture. It is not yet a full visual agent: the g4f model does not currently inspect screenshots and autonomously generate action plans. The controller does not expose shell execution, arbitrary scripts, credential entry, security bypasses or destructive system operations. PyAutoGUI failsafe is enabled.
+
+## Known limitations
+
+- g4f relies on third-party providers; provider availability and model support can change.
+- AI verification is a second review pass, not a proof of correctness.
+- Search pages can be blocked, incomplete, outdated or unreliable. Open original sources to check them.
+- OCR accuracy depends on image quality and language packs.
 
 ## Local build
 
-Run `cdz_helper/build_windows.bat` on Windows with Python 3.11 x64.
+Run \`build_windows.bat\` on Windows with Python 3.11 x64.
