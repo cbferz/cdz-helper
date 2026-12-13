@@ -3,7 +3,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 def _clean(s):
-    return re.sub(r"\\s+", " ", s or "").strip()
+    return re.sub(r"\s+", " ", s or "").strip()
 
 def search_sources(query, limit=6):
     try:
